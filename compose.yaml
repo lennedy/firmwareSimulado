@@ -1,0 +1,31 @@
+services:
+  sensorbase-virtual:
+    build: .
+    container_name: sensorbase-virtual
+    restart: unless-stopped
+    environment:
+      MQTT_HOST: ${MQTT_HOST:-}
+      MQTT_PORT: ${MQTT_PORT:-}
+      MQTT_USERNAME: ${MQTT_USERNAME:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      DEVICE_NAME: ${DEVICE_NAME:-}
+      BASE_TOPIC: ${BASE_TOPIC:-}
+      VIRTUAL_MAC: ${VIRTUAL_MAC:-02:00:00:00:00:01}
+      APPEND_MAC: ${APPEND_MAC:-true}
+      SIMULATED_RSSI: ${SIMULATED_RSSI:--45}
+      DEVICE_MODEL: ${DEVICE_MODEL:-ESP8266}
+      DEVICE_MANUFACTURER: ${DEVICE_MANUFACTURER:-}
+      STATE_INTERVAL_SECONDS: ${STATE_INTERVAL_SECONDS:-}
+      AVAILABILITY_INTERVAL_SECONDS: ${AVAILABILITY_INTERVAL_SECONDS:-}
+      MEASUREMENT_INTERVAL_SECONDS: ${MEASUREMENT_INTERVAL_SECONDS:-60}
+      HOME_ASSISTANT_ENABLED: ${HOME_ASSISTANT_ENABLED:-true}
+      HOME_ASSISTANT_PREFIX: ${HOME_ASSISTANT_PREFIX:-homeassistant}
+      SOURCE_DIR: /sensorbase
+    volumes:
+      - ../SensorBase:/sensorbase:ro
+      - sensorbase-virtual-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  sensorbase-virtual-data:
