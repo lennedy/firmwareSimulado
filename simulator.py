@@ -10,8 +10,10 @@ import signal
 import threading
 import time
 from pathlib import Path
+import random
 
 import paho.mqtt.client as mqtt
+
 
 
 LOG = logging.getLogger("sensorbase-virtual")
@@ -214,22 +216,23 @@ class MessageIdCounter:
 
     def __init__(self, device_name: str):
         self.device_name = device_name
-        self.path = Path(os.getenv("MESSAGE_ID_FILE", "/data/message_sequence"))
-        self.lock = threading.Lock()
-        try:
-            self.sequence = int(self.path.read_text(encoding="utf-8").strip())
-        except (OSError, ValueError):
-            self.sequence = 0
+        # self.path = Path(os.getenv("MESSAGE_ID_FILE", "/data/message_sequence"))
+        # self.lock = threading.Lock()
+        # try:
+        #     self.sequence = int(self.path.read_text(encoding="utf-8").strip())
+        # except (OSError, ValueError):
+        self.sequence = 0
+        self.section = random.randint(1, 100000)
 
     def next(self) -> str:
-        with self.lock:
-            self.sequence += 1
-            try:
-                self.path.parent.mkdir(parents=True, exist_ok=True)
-                self.path.write_text(f"{self.sequence}\n", encoding="utf-8")
-            except OSError as exc:
-                LOG.warning("Não foi possível persistir a sequência de mensagens: %s", exc)
-            return f"{self.device_name}-{self.sequence:06d}"
+        # with self.lock:
+        self.sequence += 1
+        # try:
+        #     self.path.parent.mkdir(parents=True, exist_ok=True)
+        #     self.path.write_text(f"{self.sequence}\n", encoding="utf-8")
+        # except OSError as exc:
+        #     LOG.warning("Não foi possível persistir a sequência de mensagens: %s", exc)
+        return f"{self.device_name}-{self.section}-{self.sequence:06d}"
 
 
 def main() -> None:
